@@ -7,6 +7,7 @@ import { incidentService } from './services/incidentService.js';
 import { downloadIncidentCsv } from './services/incidentCsv.js';
 
 export default function App() {
+  const isAbout = window.location.pathname.replace(/\/+$/, '') === '/about';
   const [incidents, setIncidents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -21,6 +22,9 @@ export default function App() {
   const [sort, setSort] = useState('updated');
   const [theme, setTheme] = useState(document.documentElement.dataset.theme);
 
+  useEffect(() => {
+    document.title = isAbout ? 'GitHub Copilot Demo' : 'Incident Desk | Incident Management';
+  }, [isAbout]);
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
@@ -31,7 +35,7 @@ export default function App() {
     } catch (exception) { setError(exception.message); }
     finally { setLoading(false); }
   }, []);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { if (!isAbout) load(); }, [isAbout, load]);
   useEffect(() => {
     if (!notice) return;
     const timeout = setTimeout(() => setNotice(''), 5000);
@@ -85,12 +89,15 @@ export default function App() {
 
   return <div className="app-shell">
     <aside className="sidebar">
-      <a className="brand" href="./"><span className="brand-symbol">i</span><span>Incident<span className="brand-light">Desk</span><small>OPERATIONS WORKSPACE</small></span></a>
+      <a className="brand" href="/"><span className="brand-symbol">i</span><span>Incident<span className="brand-light">Desk</span><small>OPERATIONS WORKSPACE</small></span></a>
       <p className="nav-label">WORKSPACE</p>
       <nav aria-label="Main navigation">
-        <button className={view === 'all' ? 'nav-item active' : 'nav-item'} onClick={() => switchView('all')}><span className="nav-icon">#</span>All incidents<span className="nav-count">{incidents.length}</span></button>
-        <button className={view === 'active' ? 'nav-item active' : 'nav-item'} onClick={() => switchView('active')}><span className="nav-icon">!</span>Active incidents<span className="nav-count">{active.length}</span></button>
-        <button className={view === 'resolved' ? 'nav-item active' : 'nav-item'} onClick={() => switchView('resolved')}><span className="nav-icon">/</span>Resolved<span className="nav-count">{resolved.length}</span></button>
+        {!isAbout && <>
+          <button className={view === 'all' ? 'nav-item active' : 'nav-item'} onClick={() => switchView('all')}><span className="nav-icon">#</span>All incidents<span className="nav-count">{incidents.length}</span></button>
+          <button className={view === 'active' ? 'nav-item active' : 'nav-item'} onClick={() => switchView('active')}><span className="nav-icon">!</span>Active incidents<span className="nav-count">{active.length}</span></button>
+          <button className={view === 'resolved' ? 'nav-item active' : 'nav-item'} onClick={() => switchView('resolved')}><span className="nav-icon">/</span>Resolved<span className="nav-count">{resolved.length}</span></button>
+        </>}
+        <a className={isAbout ? 'nav-item active' : 'nav-item'} href="/about"><span className="nav-icon">i</span>About</a>
       </nav>
       <div className="storage-card"><span className="storage-dot" /><strong>Local file storage</strong><p>Your workspace, without a database. Changes are saved by the API.</p><code>Data/incidents.json</code></div>
       <div className="sidebar-footer">INCIDENT MANAGEMENT <span>v1.0</span></div>
@@ -99,6 +106,12 @@ export default function App() {
       <header className="topbar" aria-label="Application header"><div className="header-brand"><strong>IncidentDesk</strong><span>Incident management workspace</span></div>
         <button className="theme-button" onClick={() => { const next = theme === 'dark' ? 'light' : 'dark'; setTheme(next); document.documentElement.dataset.theme = next; }}>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</button></header>
       <main>
+        {isAbout ? <>
+          <div className="page-heading"><div><p className="eyebrow">ABOUT</p><h1>GitHub Copilot Demo</h1></div></div>
+          <section className="incident-panel" aria-labelledby="about-date-heading">
+            <header className="panel-heading"><div><h2 id="about-date-heading">Current date</h2><p className="muted"><time>{new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</time></p></div></header>
+          </section>
+        </> : <>
         <div className="page-heading"><div><p className="eyebrow">SERVICE OPERATIONS</p><h1>Keep every incident in view.</h1><p className="muted">Track issues, coordinate your response, and get back to what matters.</p></div>
           <button className="primary new-button" onClick={openCreate}><span aria-hidden="true">+</span> New incident</button></div>
         {notice && <div className="notice" role="status">{notice}</div>}
@@ -131,6 +144,7 @@ export default function App() {
                   <td><button className="icon-button" aria-label={`View ${incident.number}`} onClick={() => { setSelected(incident); setError(''); setModal('detail'); }}>&#8594;</button></td></tr>)}</tbody></table></div>}
           <footer className="panel-footer"><span>{filtered.length} of {incidents.length} incidents</span><span>Stored locally. Ready when you are.</span></footer>
         </section>
+        </>}
       </main>
       <footer className="page-footer" aria-label="Application footer"><div><strong>IncidentDesk</strong><span>Built for calmer operations.</span></div><span>Local workspace / v1.0</span></footer>
     </div>
