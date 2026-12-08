@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import IncidentForm from './components/IncidentForm.jsx';
 import IncidentDetail from './components/IncidentDetail.jsx';
 import Modal from './components/Modal.jsx';
-import { formatDate, isActive, label, priorities, statuses } from './models/incident.js';
+import { formatDate, isActive, isOverdue, label, priorities, statuses } from './models/incident.js';
 import { incidentService } from './services/incidentService.js';
 import { downloadIncidentCsv } from './services/incidentCsv.js';
 
@@ -121,7 +121,13 @@ export default function App() {
                 <tbody>{filtered.map((incident) => <tr key={incident.id}><td><button className="incident-link" onClick={() => { setSelected(incident); setError(''); setModal('detail'); }}><span className="incident-number">{incident.number} <span>{incident.category}</span></span><strong>{incident.title}</strong></button></td>
                   <td><span className={`badge status-${incident.status}`}>{label(incident.status)}</span></td>
                   <td><span className={`priority priority-${incident.priority}`}><span className="priority-dot" />{incident.priority}</span></td>
-                  <td>{incident.assignedTo || <span className="muted">Unassigned</span>}</td><td className="date-cell">{formatDate(incident.updatedAt)}</td>
+                  <td>{incident.assignedTo || <span className="muted">Unassigned</span>}</td>
+                  <td className="date-cell">
+                    {isOverdue(incident) ? <div className="overdue-state">
+                      <time className="overdue-timestamp" dateTime={incident.updatedAt}>{formatDate(incident.updatedAt)}</time>
+                      <span className="overdue-badge" aria-label="Overdue incident">Overdue</span>
+                    </div> : <time dateTime={incident.updatedAt}>{formatDate(incident.updatedAt)}</time>}
+                  </td>
                   <td><button className="icon-button" aria-label={`View ${incident.number}`} onClick={() => { setSelected(incident); setError(''); setModal('detail'); }}>&#8594;</button></td></tr>)}</tbody></table></div>}
           <footer className="panel-footer"><span>{filtered.length} of {incidents.length} incidents</span><span>Stored locally. Ready when you are.</span></footer>
         </section>
