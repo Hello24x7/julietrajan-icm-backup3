@@ -37,6 +37,25 @@ constraints and [UI.md](UI.md) for the built-in client.
 List responses include descriptions and notes, not just table summaries.
 Query parameters for search, filters, sorting, or pagination are not implemented.
 
+## Rate limiting
+
+Incident and health endpoints share a fixed-window limit per client IP address:
+100 requests per 60 seconds by default, with no queue. Requests over the limit
+receive `429 Too Many Requests`, with a `Retry-After` header when the limiter
+provides a retry interval. Static assets are not subject to this policy.
+`RateLimiting:PermitLimit` and `RateLimiting:WindowSeconds` can be configured
+using ASP.NET Core configuration; both must be positive integers.
+
+The policy uses the connection's remote IP, not untrusted forwarding headers.
+Clients behind the same proxy or NAT therefore share a limit unless the host
+configures forwarded headers for trusted proxies. Counters are in memory and
+per application instance, not shared across instances or restarts. IP-based
+limits are not DDoS protection. Load test and tune the policy before production;
+use a shared gateway if a deployment needs a limit across instances.
+
+This follows Microsoft's [ASP.NET Core rate limiting middleware guidance](https://learn.microsoft.com/en-us/aspnet/core/performance/rate-limit?view=aspnetcore-10.0)
+for fixed-window, partitioned policies, middleware ordering and 429 responses.
+
 ## Incident response schema
 
 | Property | JSON type | Meaning |
@@ -213,6 +232,7 @@ Do not blindly retry a failed write with a newer version without reviewing it.
 | 404 Not Found | Valid GUID route identifies no incident |
 | 409 Conflict | Update/delete version differs from the stored version |
 | 415 Unsupported Media Type | Unsupported request-body content type |
+| 429 Too Many Requests | Client exceeded the shared API rate limit |
 | 500 Internal Server Error | Unhandled storage/access/serialization failure |
 
 Request validation uses ASP.NET Core validation Problem Details, typically
