@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace IncidentManagement.Api.Controllers;
 
-[ApiCon
+[ApiController]
 [Route("api/incidents")]
 public sealed class IncidentsController(IIncidentService service) : ControllerBase
 {
