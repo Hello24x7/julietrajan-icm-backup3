@@ -252,6 +252,14 @@ Build the backend first; the API tests run the resulting compiled application:
 dotnet build .\IncidentManagement.sln
 ```
 
+For the API rate-limiting integration test, build the Release configuration and
+run the test with Node.js:
+
+```powershell
+dotnet build .\IncidentManagement.sln --configuration Release
+node --test .\tests\rateLimiting.test.mjs
+```
+
 If the build succeeds, run the API and frontend tests:
 
 ```powershell
