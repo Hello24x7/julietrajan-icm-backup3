@@ -1,8 +1,6 @@
 ---
 name: secure-code-review
-description: >
-  Perform a structured secure code review.
-  Use this when reviewing code, PRs, or refactoring.
+description: Perform a structured secure code review for C# projects, focusing on identifying security risks and recommending mitigations.
 ---
 ## Secure Review Checklist
 1. Identify trust boundaries and user-controlled inputs
@@ -13,6 +11,6 @@ description: >
 6. Recommend mitigations with code examples
 7. Rate risk severity (Low/Medium/High)
 ## Output format
-- Issue
-- Risk
-- Recommendation
+- Issue: Describe the security issue found in the code
+- Risk: Specify the potential impact or severity of the issue (Low/Medium/High)
+- Recommendation: Provide guidance or code examples to mitigate the risk
